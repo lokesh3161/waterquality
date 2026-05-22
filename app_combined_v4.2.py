@@ -26,14 +26,101 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    .metric-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; text-align: center; margin: 10px 0; }
-    .info-box { background-color: #e8f4f8; border-left: 5px solid #1f77b4; padding: 15px; margin: 10px 0; border-radius: 5px; }
-    .success-box { background-color: #d4edda; border-left: 5px solid #28a745; padding: 15px; margin: 10px 0; border-radius: 5px; }
-    .warning-box { background-color: #fff3cd; border-left: 5px solid #ffc107; padding: 15px; margin: 10px 0; border-radius: 5px; }
-    .critical-box { background-color: #f8d7da; border-left: 5px solid #dc3545; padding: 15px; margin: 10px 0; border-radius: 5px; }
-    .note-box { background-color: #f5f5f5; border-left: 5px solid #6c757d; padding: 12px; margin: 10px 0; border-radius: 5px; font-size: 12px; }
+    body, .stApp, .main {
+        background: #f3f6fc;
+        color: #1f2937;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .metric-box {
+        background: linear-gradient(135deg, #3b82f6 0%, #9333ea 100%);
+        color: white;
+        padding: 22px;
+        border-radius: 18px;
+        text-align: center;
+        margin: 10px 0;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+    .info-box, .success-box, .warning-box, .critical-box, .note-box {
+        border-radius: 16px;
+        padding: 18px;
+        margin: 12px 0;
+        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.06);
+    }
+    .info-box { background-color: #eef8ff; border-left: 6px solid #3b82f6; }
+    .success-box { background-color: #ddf8e9; border-left: 6px solid #10b981; }
+    .warning-box { background-color: #fff7dd; border-left: 6px solid #f59e0b; }
+    .critical-box { background-color: #ffe2e3; border-left: 6px solid #ef4444; }
+    .note-box { background-color: #f8fafc; border-left: 6px solid #64748b; font-size: 13px; }
+    .page-card { background: white; border-radius: 26px; padding: 24px; margin-bottom: 24px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08); }
+    .section-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 18px; }
+    .hero-banner { background: linear-gradient(135deg, #0ea5e9 0%, #7c3aed 100%); border-radius: 24px; color: white; padding: 24px; margin-bottom: 24px; }
+    .hero-banner h1 { margin-bottom: 10px; }
+    .hero-banner p { margin: 4px 0; opacity: 0.92; }
+    .stButton>button {
+        border-radius: 14px;
+        padding: 0.85rem 1.1rem;
+    }
+    .stButton>button:hover {
+        transform: translateY(-1px);
+    }
+    /* Blue input boxes */
+    div[data-testid="stNumberInput"] > div {
+        background-color: #e8f0fe;
+        border: 2px solid #3b82f6;
+        border-radius: 10px;
+    }
+    div[data-testid="stNumberInput"] input {
+        background-color: #e8f0fe;
+        color: #1e3a5f;
+        font-weight: 600;
+        border-radius: 10px;
+    }
+    div[data-testid="stNumberInput"] input:focus {
+        background-color: #dbeafe;
+        border-color: #1d4ed8;
+        box-shadow: 0 0 0 3px rgba(59,130,246,0.25);
+    }
+    div[data-testid="stNumberInput"] label {
+        color: #1d4ed8;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .metric-box,
+        .page-card,
+        .info-box,
+        .success-box,
+        .warning-box,
+        .critical-box,
+        .note-box {
+            margin: 12px 0 !important;
+        }
+        .stButton>button {
+            width: 100%;
+        }
+    }
 </style>
 """, unsafe_allow_html=True)
+
+st.markdown("""
+<div class="hero-banner">
+    <h1>💧 Dual Water Quality Prediction System</h1>
+    <p><strong>Aquaculture (AWQI) + Livestock (LWQI) unified assessment</strong></p>
+    <p>Enter your water parameters and get instant data-driven quality assessment, recommendations, and model insights.</p>
+</div>
+""", unsafe_allow_html=True)
+
+st.sidebar.title("Settings")
+st.sidebar.markdown("""
+**Choose a system and page:**
+
+- Aquaculture or Livestock
+- Prediction Dashboard
+- Parameter Guide
+- Model Performance
+- About
+""")
 
 # ============================================================================
 # ROBUST MODEL LOADING WITH DETAILED DEBUGGING
@@ -287,24 +374,31 @@ def main():
     """, unsafe_allow_html=True)
     
     # System Selection
-    st.markdown("""
-    <div class="info-box">
-    <b>Select Water Quality System:</b> Choose whether to assess Aquaculture or Livestock water quality
-    </div>
-    """, unsafe_allow_html=True)
-    
-    col1, col2 = st.columns(2)
-    
-    with col1:
-        if st.button("🐟 Aquaculture (AWQI)", use_container_width=True, key="btn_aqua"):
-            st.session_state.system = "Aquaculture"
-    
-    with col2:
-        if st.button("🐄 Livestock (LWQI)", use_container_width=True, key="btn_live"):
-            st.session_state.system = "Livestock"
-    
     if "system" not in st.session_state:
         st.session_state.system = "Aquaculture"
+
+    st.session_state.system = st.sidebar.radio(
+        "Select Water Quality System",
+        ["Aquaculture", "Livestock"],
+        index=0 if st.session_state.system == "Aquaculture" else 1
+    )
+
+    st.sidebar.markdown("""
+    ---
+    **Quick Start:**
+    1. Select your system.
+    2. Open the Prediction Dashboard.
+    3. Enter parameter values.
+    4. Tap Predict and review results.
+    """)
+
+    st.markdown("""
+    <div class="page-card">
+        <div class="section-title">System Selection</div>
+        <p><strong>Current system:</strong> {system}</p>
+        <p>Choose the navigation page from the sidebar, then enter values on the prediction page.</p>
+    </div>
+    """.format(system=st.session_state.system), unsafe_allow_html=True)
     
     # Load models
     reg_models, clf_models, scalers, encoders = load_system(st.session_state.system)
@@ -333,69 +427,60 @@ def main():
         """, unsafe_allow_html=True)
         
         feature_names = encoders['feature_names']
-        
-        if st.session_state.system == "Aquaculture":
+
+        with st.form("prediction_form"):
+            st.markdown(
+                '<div class="page-card"><div class="section-title">Input Parameters</div>',
+                unsafe_allow_html=True
+            )
             col1, col2, col3 = st.columns(3)
-            
-            with col1:
-                st.subheader("Input Parameters")
-                tds = st.number_input("TDS (mg/L)", min_value=0.0, max_value=5000.0, value=170.0, step=1.0)
-                ph = st.number_input("pH", min_value=0.0, max_value=14.0, value=7.8, step=0.1)
-                alkalinity = st.number_input("Alkalinity (mg/L)", min_value=0.0, max_value=2000.0, value=70.0, step=1.0)
-            
-            with col2:
-                st.subheader("")
-                do = st.number_input("DO (mg/L)", min_value=0.0, max_value=15.0, value=5.0, step=0.1)
-                chlorides = st.number_input("Chlorides (mg/L)", min_value=0.0, max_value=3000.0, value=25.0, step=1.0)
-                ec = st.number_input("EC (µS/cm)", min_value=0.0, max_value=10000.0, value=280.0, step=10.0)
-            
-            with col3:
-                st.subheader("")
-                nitrate = st.number_input("Nitrate (mg/L)", min_value=0.0, max_value=2000.0, value=0.4, step=0.1)
-                th = st.number_input("Total Hardness (mg/L)", min_value=0.0, max_value=2000.0, value=140.0, step=1.0)
-                ammonia = st.number_input("Ammonia (mg/L)", min_value=0.0, max_value=100.0, value=0.01, step=0.001)
-            
-            time_value = st.slider("Time (hours)", min_value=0, max_value=23, value=12, step=1)
-            time_sin = np.sin(2 * np.pi * time_value / 12)
-            time_cos = np.cos(2 * np.pi * time_value / 12)
-            
-            input_dict = {
-                'TDS': tds, 'DO': do, 'Nitrate': nitrate, 'TH': th, 'pH': ph,
-                'Chlorides': chlorides, 'Alkalinity': alkalinity, 'EC': ec,
-                'Ammonia': ammonia, 'Time_sin': time_sin, 'Time_cos': time_cos
-            }
-        
-        else:  # Livestock
-            col1, col2, col3 = st.columns(3)
-            
-            with col1:
-                st.subheader("Input Parameters")
-                do = st.number_input("DO (mg/L)", min_value=0.0, max_value=15.0, value=5.0, step=0.1)
-                ph = st.number_input("pH", min_value=0.0, max_value=14.0, value=7.8, step=0.1)
-                na = st.number_input("Sodium (mg/L)", min_value=0.0, max_value=500.0, value=20.0, step=0.5)
-            
-            with col2:
-                st.subheader("")
-                nitrate = st.number_input("Nitrate (mg/L)", min_value=0.0, max_value=500.0, value=0.5, step=0.1)
-                cah = st.number_input("Calcium Hardness (mg/L)", min_value=0.0, max_value=500.0, value=8.0, step=1.0)
-                sulphates = st.number_input("Sulphates (mg/L)", min_value=0.0, max_value=500.0, value=6.0, step=0.1)
-            
-            with col3:
-                st.subheader("")
-                ec = st.number_input("EC (µS/cm)", min_value=0.0, max_value=2000.0, value=300.0, step=10.0)
-                iron = st.number_input("Iron (mg/L)", min_value=0.0, max_value=100.0, value=0.03, step=0.1)
-            
-            time_value = st.slider("Time (hours)", min_value=0, max_value=23, value=12, step=1)
-            time_sin = np.sin(2 * np.pi * time_value / 12)
-            time_cos = np.cos(2 * np.pi * time_value / 12)
-            
-            input_dict = {
-                'DO': do, 'Nitrate': nitrate, 'CaH': cah, 'pH': ph,
-                'Sulphates': sulphates, 'Sodium': na, 'EC': ec, 'Iron': iron,
-                'Time_sin': time_sin, 'Time_cos': time_cos
-            }
-        
-        if st.button("🔍 Predict Water Quality", use_container_width=True, type="primary"):
+
+            if st.session_state.system == "Aquaculture":
+                with col1:
+                    tds = st.number_input("TDS (mg/L)", min_value=0.0, max_value=5000.0, value=170.0, step=1.0)
+                    ph = st.number_input("pH", min_value=0.0, max_value=14.0, value=7.8, step=0.1)
+                    alkalinity = st.number_input("Alkalinity (mg/L)", min_value=0.0, max_value=2000.0, value=70.0, step=1.0)
+                with col2:
+                    do = st.number_input("DO (mg/L)", min_value=0.0, max_value=15.0, value=5.0, step=0.1)
+                    chlorides = st.number_input("Chlorides (mg/L)", min_value=0.0, max_value=3000.0, value=25.0, step=1.0)
+                    ec = st.number_input("EC (µS/cm)", min_value=0.0, max_value=10000.0, value=280.0, step=10.0)
+                with col3:
+                    nitrate = st.number_input("Nitrate (mg/L)", min_value=0.0, max_value=2000.0, value=0.4, step=0.1)
+                    th = st.number_input("Total Hardness (mg/L)", min_value=0.0, max_value=2000.0, value=140.0, step=1.0)
+                    ammonia = st.number_input("Ammonia (mg/L)", min_value=0.0, max_value=100.0, value=0.01, step=0.001)
+                time_value = st.slider("Time (hours)", min_value=0, max_value=23, value=12, step=1)
+                time_sin = np.sin(2 * np.pi * time_value / 12)
+                time_cos = np.cos(2 * np.pi * time_value / 12)
+                input_dict = {
+                    'TDS': tds, 'DO': do, 'Nitrate': nitrate, 'TH': th, 'pH': ph,
+                    'Chlorides': chlorides, 'Alkalinity': alkalinity, 'EC': ec,
+                    'Ammonia': ammonia, 'Time_sin': time_sin, 'Time_cos': time_cos
+                }
+            else:
+                with col1:
+                    do = st.number_input("DO (mg/L)", min_value=0.0, max_value=15.0, value=5.0, step=0.1)
+                    ph = st.number_input("pH", min_value=0.0, max_value=14.0, value=7.8, step=0.1)
+                    na = st.number_input("Sodium (mg/L)", min_value=0.0, max_value=500.0, value=20.0, step=0.5)
+                with col2:
+                    nitrate = st.number_input("Nitrate (mg/L)", min_value=0.0, max_value=500.0, value=0.5, step=0.1)
+                    cah = st.number_input("Calcium Hardness (mg/L)", min_value=0.0, max_value=500.0, value=8.0, step=1.0)
+                    sulphates = st.number_input("Sulphates (mg/L)", min_value=0.0, max_value=500.0, value=6.0, step=0.1)
+                with col3:
+                    ec = st.number_input("EC (µS/cm)", min_value=0.0, max_value=2000.0, value=300.0, step=10.0)
+                    iron = st.number_input("Iron (mg/L)", min_value=0.0, max_value=100.0, value=0.03, step=0.1)
+                time_value = st.slider("Time (hours)", min_value=0, max_value=23, value=12, step=1)
+                time_sin = np.sin(2 * np.pi * time_value / 12)
+                time_cos = np.cos(2 * np.pi * time_value / 12)
+                input_dict = {
+                    'DO': do, 'Nitrate': nitrate, 'CaH': cah, 'pH': ph,
+                    'Sulphates': sulphates, 'Sodium': na, 'EC': ec, 'Iron': iron,
+                    'Time_sin': time_sin, 'Time_cos': time_cos
+                }
+
+            st.markdown('</div>', unsafe_allow_html=True)
+            submit_prediction = st.form_submit_button("🔍 Predict Water Quality")
+
+        if submit_prediction:
             try:
                 features = prepare_features(input_dict, feature_names)
                 scaled_features = scalers['regression'].transform(features)
